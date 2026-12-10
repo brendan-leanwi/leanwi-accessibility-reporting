@@ -28,6 +28,15 @@ document.addEventListener('DOMContentLoaded', function () {
     return null;
   }
 
+  function isDiviPopupHash(hash) {
+    if (window.DiviArea && typeof window.DiviArea.getArea === 'function' &&
+        window.DiviArea.getArea(hash)) return true;
+
+    // Before Divi registers the popup, its section can still be in the DOM.
+    var section = document.getElementById(hash.substring(1));
+    return !!(section && section.matches('.et_pb_section.popup'));
+  }
+
   function focusHash(hash) {
     if (!hash || hash === '#') return;
 
@@ -52,11 +61,11 @@ document.addEventListener('DOMContentLoaded', function () {
   }
 
   function activate(e) {
-    // Allow the hours popup to handle its own activation.
-    if (e.target.closest('.leanwi-tooltip-button')) return;
-    
+    // Let marked triggers and links to Divi popups handle their own activation.
+    if (e.target.closest('#leanwi-tooltip-button, .leanwi-tooltip-button')) return;
+
     var hash = getHashFromElement(e.target);
-    if (!hash) return;
+    if (!hash || isDiviPopupHash(hash)) return;
 
     e.preventDefault();
     e.stopPropagation();
@@ -80,7 +89,8 @@ document.addEventListener('DOMContentLoaded', function () {
   }, true);
 
   window.addEventListener('hashchange', function () {
-    focusHash(window.location.hash);
+    var hash = window.location.hash;
+    if (hash && !isDiviPopupHash(hash)) focusHash(hash);
   });
 })();
 });
